@@ -3,7 +3,21 @@ repos:
     hooks:
       - id: ruff
         name: Ruff
-        entry: uv run ruff check
+        entry: uv run --no-sync ruff check src/tasks tests
         language: system
-        types: [python]
-        exclude: ^examples/
+        pass_filenames: false
+        always_run: true
+
+      - id: flake8
+        name: Flake8
+        entry: uv run --no-sync flake8 src/tasks tests
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: pytest
+        name: Pytest
+        entry: uv run --no-sync --group test python -m pytest -q
+        language: system
+        pass_filenames: false
+        always_run: true

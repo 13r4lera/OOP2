@@ -1,10 +1,8 @@
+from importlib import import_module
 
-from tasks.individual1 import Pair
-from tasks.individual2 import Fraction
+import pytest
 
-
-def test_pair():
-    assert Pair(3, 4).distance() == 5
+Fraction = import_module("tasks.2.individual2").Fraction
 
 
 def test_add():
@@ -39,3 +37,24 @@ def test_exact_multiplication():
 
 def test_negative():
     assert Fraction(0, "05") - Fraction(0, "10") == Fraction(0, "-05")
+
+
+def test_invalid_fraction():
+    with pytest.raises(TypeError):
+        Fraction("abc", "05")
+
+
+def test_invalid_fractional_text():
+    with pytest.raises(ValueError):
+        Fraction(1, "abc")
+
+
+def test_read_retries(monkeypatch, capsys):
+    answers = iter(["не число", "1", "50"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    number = Fraction()
+
+    number.read()
+
+    assert number == Fraction(1, 50)
+    assert "Ошибка" in capsys.readouterr().out
